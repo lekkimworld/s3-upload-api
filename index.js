@@ -42,7 +42,7 @@ const s3Client = new S3Client({
 // 3. Configure Multer (Memory Storage)
 const upload = multer({ 
     storage: multer.memoryStorage(),
-    limits: { fileSize: 50 * 1024 * 1024 } // Optional: 50MB limit
+    limits: { fileSize: 2500 * 1024 * 1024 }
 });
 
 // 4. Secured Upload Route
