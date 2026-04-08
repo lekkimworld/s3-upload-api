@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1026.0",
+    "@aws-sdk/lib-storage": "^3.1026.0",
     "dotenv": "^17.4.1",
     "express": "^5.2.1",
     "multer": "^2.1.1"
