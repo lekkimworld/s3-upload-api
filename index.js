@@ -7,14 +7,30 @@ const Busboy = require('busboy');
 const app = express();
 const port = process.env.PORT || 3000;
 
-// 1. Validation: Ensure AWS_USE_REGION is present
-const required = ['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_USE_REGION', 'AWS_S3_BUCKET', 'API_BEARER_TOKEN'];
+// 1. Validation
+const required = [
+    'AWS_ACCESS_KEY_ID', 
+    'AWS_SECRET_ACCESS_KEY', 
+    'AWS_USE_REGION', 
+    'AWS_S3_BUCKET', 
+    'API_BEARER_TOKEN'];
 required.forEach(key => {
     if (!process.env[key]) {
         console.error(`FATAL: Missing environment variable: ${key}`);
         process.exit(1);
     }
 });
+
+// get optional chunk size
+let CHUNK_SIZE = 5;
+if (process.env.CHUNK_SIZE) {
+    try {
+        const cs = Number.parseInt(process.env.CHUNK_SIZE);
+        if (!Number.isNaN(cs)) CHUNK_SIZE = cs;
+    } catch (e) {
+        console.log(`Unable to parse CHUNK_SIZE as an integer - using default value ${CHUNK_SIZE}`);
+    }
+}
 
 // 2. Configure AWS S3 Client using AWS_USE_REGION
 const s3Client = new S3Client({
@@ -48,13 +64,13 @@ app.post('/upload', (req, res) => {
                 Body: file, // Piping the request stream directly to S3
                 ContentType: mimeType,
             },
-            partSize: 1024 * 1024 * 5, // 5MB chunks
+            partSize: 1024 * 1024 * CHUNK_SIZE, 
             queueSize: 4, 
         });
 
         parallelUploads3.done()
             .then(data => {
-                console.log(`Successfully uploaded ${filename} to ${process.env.AWS_USE_REGION}`);
+                console.log(`Successfully uploaded ${filename} to bucket <${process.env.AWS_S3_BUCKET}> in region <${process.env.AWS_USE_REGION}>`);
                 res.status(200).json({ 
                     status: 'Success', 
                     location: data.Location 
@@ -83,4 +99,5 @@ app.post('/upload', (req, res) => {
 app.listen(port, () => {
     console.log(`Server running on port ${port}`);
     console.log(`Target Region: ${process.env.AWS_USE_REGION}`);
+    console.log(`Target Bucket: ${process.env.AWS_S3_BUCKET}`);
 });
