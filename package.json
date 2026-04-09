@@ -1,7 +1,7 @@
 {
   "name": "s3-upload-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Simple API to ingest a file and upload it to an S3 bucket",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
